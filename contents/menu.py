@@ -72,7 +72,7 @@ def update(id:int,menu_update):
             menu.price = menu_update.get("price",menu.price)
             menu.description = menu_update.get("description",menu.description)
             menu.image = menu_update.get("image",menu.image)
-        return menu
+            return menu
     return None
 
 def delete(id):

@@ -16,10 +16,21 @@ async def root():
 @app.get("/menus")
 async def get_menus(max_price : Optional[int] = None,category : Optional[str] = None):
     
-    if category is not None:
-        return menu.find_menu_filter_by_category(category)
-    if max_price is not None:
-        return menu.find_menu_filter_by_maxprice(max_price)
+    menus = menu.get_allmenus()
+    filtered_menu=[]
+    for me in menus:
+        #カテゴリが指定されていて、かつ一致しない場合はスキップ
+        if category is not None and category != me.category:
+            continue
+        
+        #金額が指定されていてかつ、金額より高いメニューはスキップ
+        if max_price is not None and max_price < me.price:
+            continue
+
+        else:
+            filtered_menu.append(me)
+        
+    return filtered_menu
     
     return menu.get_allmenus()
 

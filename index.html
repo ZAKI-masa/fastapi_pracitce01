@@ -23,6 +23,30 @@
       font-size: 2rem;
     }
 
+    .category-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 0 0 28px;
+    }
+
+    .category-button {
+      padding: 9px 16px;
+      border: 1px solid #795548;
+      border-radius: 999px;
+      color: #795548;
+      background: #ffffff;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .category-button:hover,
+    .category-button.is-active {
+      color: #ffffff;
+      background: #795548;
+    }
+
     .menu-list {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -82,6 +106,12 @@
 </head>
 <body>
   <h1>Cafe Menu</h1>
+  <nav class="category-buttons" aria-label="メニューカテゴリ">
+    <button class="category-button is-active" type="button" data-category="">すべて</button>
+    <button class="category-button" type="button" data-category="ドリンク">ドリンク</button>
+    <button class="category-button" type="button" data-category="フード">フード</button>
+    <button class="category-button" type="button" data-category="デザート">デザート</button>
+  </nav>
   <main id="menu-list" class="menu-list" aria-live="polite">
     <p class="message">メニューを読み込んでいます...</p>
   </main>
@@ -89,11 +119,15 @@
   <script>
     const apiUrl = "http://127.0.0.1:8000/menus";
     const menuList = document.getElementById("menu-list");
+    const categoryButtons = document.querySelectorAll(".category-button");
 
-    // APIからメニュー一覧を取得して、カードとして表示する。
-    async function displayMenus() {
+    // 選んだカテゴリをクエリパラメータとしてAPIへ渡し、結果をカードで表示する。
+    async function displayMenus(category = "") {
       try {
-        const response = await fetch(apiUrl);
+        const requestUrl = category
+          ? `${apiUrl}?category=${encodeURIComponent(category)}`
+          : apiUrl;
+        const response = await fetch(requestUrl);
 
         if (!response.ok) {
           throw new Error(`HTTPエラー: ${response.status}`);
@@ -134,6 +168,14 @@
         console.error(error);
       }
     }
+
+    categoryButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        categoryButtons.forEach((item) => item.classList.remove("is-active"));
+        button.classList.add("is-active");
+        displayMenus(button.dataset.category);
+      });
+    });
 
     displayMenus();
   </script>
